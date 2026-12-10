@@ -65,8 +65,6 @@ const itemsOf=k=>Object.values(IT).filter(i=>k=='H'||i.kind==k);
 if(!st._v3){Object.values(COURSE).forEach(c=>c.nodes.forEach(n=>{if(n.ty=='les'&&n.items.every(i=>st[i.id])&&!lvl(n))st['_'+n.id]=[1,0,1]}));st._v3=[0,0,1];try{localStorage.setItem('malzeme-v1',JSON.stringify(st))}catch(e){}}
 
 /* ---------- oyunlaştırma ---------- */
-const hearts=()=>{if(!G.hon)return 99;const now=Date.now();if(G.hd!=day()){G.hearts=5;G.hd=day();G.ht=now}const R=20*6e4;while(G.hearts<5&&now-G.ht>=R){G.hearts++;G.ht+=R}if(G.hearts>=5)G.ht=now;return G.hearts};
-const nextHeart=()=>Math.max(1,Math.ceil((20*6e4-(Date.now()-G.ht))/6e4));
 const todayXP=()=>G.days[day()]||0;
 const streak=()=>{let d=day(),n=0;if(!G.days[d])d--;while(G.days[d]>0){n++;d--}return n};
 const bestStreak=()=>{const ds=Object.keys(G.days).map(Number).filter(d=>G.days[d]>0).sort((a,b)=>a-b);let b=0,c=0,p=null;ds.forEach(d=>{c=p!==null&&d==p+1?c+1:1;b=Math.max(b,c);p=d});return b};
@@ -202,7 +200,7 @@ const go=h=>{if(location.hash==='#'+h||(h===''&&!location.hash))route();else loc
 const C=()=>COURSE[G.course]||COURSE.L;
 const TABS=[['yol','home','Öğren'],['alistir','dumbbell','Alıştır'],['oyunlar','gamepad','Oyunlar'],['kitaplik','bookshelf','Kitaplık'],['profil','account','Profil']];
 const nav=on=>{const n=due(G.course).length;$('#nav').innerHTML=`<div class="lg">Malzeme<br>Çalış</div>`+TABS.map(([h,i,t])=>`<button data-go="${h}" class="${on==h?'on':''}" ${on==h?'aria-current="page"':''}>${ic(i)}<span>${t}</span>${h=='alistir'&&n?`<b class="n">${n>99?'99+':n}</b>`:''}</button>`).join('')};
-const topbar=()=>{const s=streak(),h=hearts();return `<header class="tb"><button class="crs" data-go="" aria-label="Kitap değiştir"><span class="cv ${G.course}">${ic(G.course=='L'?'book-open-variant':'cog')}</span>${C().sh}${ic('chevdown')}</button><span class="tbi fi ${todayXP()?'':'off'}" title="Günlük seri">${ic('fire')}${s}</span><span class="tbi xp" title="Bugünkü XP">${ic('bolt')}${todayXP()}</span><span class="tbi hp" title="Can">${ic('heart')}${G.hon?h:'∞'}</span></header>`};
+const topbar=()=>{const s=streak();return `<header class="tb"><button class="crs" data-go="" aria-label="Kitap değiştir"><span class="cv ${G.course}">${ic(G.course=='L'?'book-open-variant':'cog')}</span>${C().sh}${ic('chevdown')}</button><span class="tbi fi ${todayXP()?'':'off'}" title="Günlük seri">${ic('fire')}${s}</span><span class="tbi xp" title="Bugünkü XP">${ic('bolt')}${todayXP()}</span><span class="tbi hp" title="Can">${ic('heart')}5</span></header>`};
 const KCOVER=`<svg viewBox="0 0 400 190" fill="none" stroke="#fff" stroke-width="2"><path d="M200 44V66M70 88V66H330V88M200 66V88M70 122V176M200 122V176M330 122V176M70 146H84M200 146H214M330 146H344"/><g stroke="none" font-size="15" font-weight="800" text-anchor="middle" font-family="Nun,Nunito,sans-serif"><path fill="#fff" d="M120 10H280V44H120Z"/><text x="200" y="32" fill="#17566c">Malzemeler</text><path fill="#b7e1e8" d="M16 88H124V122H16ZM146 88H254V122H146ZM276 88H384V122H276Z"/><text x="70" y="110" fill="#17566c">Metaller</text><text x="200" y="110" fill="#17566c">Plastikler</text><text x="330" y="110" fill="#17566c">Kompozitler</text></g><g stroke="none" font-size="13" fill="#fff" font-family="Nun,Nunito,sans-serif"><text x="90" y="151">Demirli</text><text x="220" y="151">Termoset</text><text x="348" y="151">Metal</text></g></svg>`;
 const COVER=[63,14,72,24,83,73,57,66,90,80,12,102,123,67,78];
 const cprog=c=>{const n=c.nodes.filter(x=>x.ty=='les'),d=n.reduce((a,x)=>a+lvl(x),0);return Math.round(d/(n.length*2)*100)};
@@ -225,12 +223,12 @@ const pages={
   return `${topbar()}<div class="pgrid"><div class="pw">${h}</div><aside class="pside">${streakCard()}${goalCard()}${qCard()}</aside></div>`},
  alistir(){const k=pr.c,d=due(k).length,mis=Object.keys(G.mis).filter(x=>IT[x]&&(k=='H'||IT[x].kind==k)).length;
   return `${topbar()}<div class="pg"><h1 class="h1">Alıştır</h1><div class="chips">${[['L','Lefteri'],['K','Lesko'],['H','İki kitap']].map(([v,t])=>`<button data-prc="${v}" class="${k==v?'on':''}">${t}</button>`).join('')}</div>
-  <div class="hub"><button class="hc big" style="--hc:var(--b)" data-pr="kisisel"><span class="ico">${ic('target')}</span><b>Kişisel alıştırma</b><span>Unutmak üzere olduklarını ve zayıf kaldıklarını karışık sorar.${G.hon?' Bir can geri verir.':''}</span><em>${d?`${d} kart tekrar bekliyor`:'+10 XP'}</em></button>
+  <div class="hub"><button class="hc big" style="--hc:var(--b)" data-pr="kisisel"><span class="ico">${ic('target')}</span><b>Kişisel alıştırma</b><span>Unutmak üzere olduklarını ve zayıf kaldıklarını karışık sorar.</span><em>${d?`${d} kart tekrar bekliyor`:'+10 XP'}</em></button>
   <button class="hc" style="--hc:var(--r)" data-pr="hata" ${mis?'':'disabled'}><span class="ico">${ic('undo')}</span><b>Hatalarım</b><span>${mis?`Yanlış yaptığın ${mis} madde. Doğru bildikçe listeden düşer.`:'Henüz hata yok. Yanlış yaptıkların burada toplanır.'}</span>${mis?'<em>Hatalarını çalış</em>':''}</button>
   <div class="hc" style="--hc:var(--p)"><span class="ico">${ic('shuffle')}</span><b>Karışık soru</b><span>15 soru, istediğin konudan.</span><div style="grid-column:1/3"><div class="chips scr">${TOP(k).map(([v,t])=>`<button data-qk="${v}" class="${pr.qk==v?'on':''}">${esc(t)}</button>`).join('')}</div><button class="db" style="--bc:var(--p);--bs:#a568cc;width:100%" data-pr="karisik">Başla</button></div></div>
   <div class="hc" style="--hc:var(--o)"><span class="ico">${ic('list')}</span><b>Deneme sınavı</b><span>Arada doğru yanlış göstermez, sonuç en sonda çıkar.</span><div style="grid-column:1/3"><div class="chips">${[['a','Hepsi'],['s','Çalıştıklarım']].map(([v,t])=>`<button data-ex="${v}" class="${pr.ex==v?'on':''}">${t}</button>`).join('')}${[10,20,40].map(v=>`<button data-exn="${v}" class="${pr.n==v?'on':''}">${v} soru</button>`).join('')}</div><button class="db or" style="width:100%" data-pr="deneme">Başlat</button></div></div></div><p class="note" id="em" role="status"></p></div>`},
  oyunlar(){const b=G.best;
-  return `${topbar()}<div class="pg wd"><h1 class="h1">Oyunlar</h1><p class="mu" style="margin-top:4px">Oyunlarda can gitmez. Puanın XP olarak yazılır.</p><div class="gms">
+  return `${topbar()}<div class="pg wd"><h1 class="h1">Oyunlar</h1><p class="mu" style="margin-top:4px">Puanın XP olarak yazılır.</p><div class="gms">
   ${[['eslestir','puzzle','#ce82ff','Eşleştirme çılgınlığı','Süre bitmeden ad ile fotoğrafı eşleştir. Her eşleşmede yenisi gelir.',b.mm?`Rekor: ${b.mm}`:'Tek kişilik'],
      ['hiz','bolt','#1cb0f6','Hız turu','60 saniyede olabildiğince çok soru. Doğru cevap süre kazandırır.',b.hz?`Rekor: ${b.hz}`:'Tek kişilik'],
      ['ipucu','bulb','#ff9600','İpucu oyunu','İpuçları zordan kolaya açılır. Ne kadar erken bilirsen o kadar puan.',b.ip?`Rekor: ${b.ip}`:'Tek kişilik'],
@@ -248,8 +246,7 @@ const pages={
    <div class="h2" style="margin:26px 0 12px">Rozetler</div><div class="bdg">${BADGES.map(([i,t,f,tiers,u])=>{const v=f(),lv=tiers.filter(x=>v>=x).length,nx=tiers[lv];return `<div class="${lv?'':'no'}"><span>${ic(i)}</span><b>${t}${lv?` ${'I'.repeat(lv)}`:''}</b><span>${nx?`${Math.min(v,nx)} / ${nx} ${u}`:`Tamam, ${v} ${u}`}</span></div>`}).join('')}</div>
    <div class="h2" style="margin:26px 0 6px">Ayarlar</div><div class="set">
    <div><div class="cap" style="margin-top:8px">Günlük hedef</div><div class="chips">${[[10,'Rahat'],[20,'Normal'],[30,'Ciddi'],[50,'Çılgın']].map(([v,t])=>`<button data-goal="${v}" class="${G.goal==v?'on':''}">${t} ${v} XP</button>`).join('')}</div></div>
-   <button class="tg ${G.snd?'on':''}" data-tg="snd"><span>Sesler</span><i></i></button>
-   <button class="tg ${G.hon?'on':''}" data-tg="hon"><span>Can sistemi<br><small class="mu">Kapalıyken derste yanlış can götürmez.</small></span><i></i></button></div>
+   <button class="tg ${G.snd?'on':''}" data-tg="snd"><span>Sesler</span><i></i></button></div>
    <div class="h2" style="margin:26px 0 6px">Başka cihaz</div><p class="mu">${sync=='db'?'İlerlemen hesabında saklanıyor, telefonda da bilgisayarda da aynı.':'İlerlemen bu cihazda saklanıyor. Başka cihaza bağlantıyla taşıyabilirsin.'}</p><button class="lnk" data-cy="1">${ic('share')}Başka cihaza taşı</button><p id="cm" class="sm" role="status"></p>${note?`<p style="margin-top:8px"><b>${note}</b></p>`:''}</div>`},
  kitaplik(){return `<div class="old"><div class="w"><h1>Kitaplık</h1><label class="se">${ic('magnify')}<input id="qq" type="search" placeholder="Malzeme, ürün ya da özellik ara" aria-label="Ara" value="${esc(lib.q)}"></label><div class="ch" id="gf"><button data-g="" class="${lib.g===''?'on':''}">Hepsi</button>${GROUPS.map((g,i)=>`<button data-g="${i}" class="${lib.g===i?'on':''}">${g}</button>`).join('')}</div><button class="lk" data-rnd="1" style="margin-top:4px">Rastgele bir malzeme aç</button><div id="rr"></div></div></div>`}
 };
@@ -309,12 +306,11 @@ const toast=t=>{const d=document.createElement('div');d.className='toast';d.text
 /* ---------- oturum ---------- */
 let S=null;
 const PRAISE=['Harika!','Süper!','Aynen öyle!','Çok iyi!','Doğru!','Mükemmel!'];
-const start=o=>{if(o.lives==null&&G.hon&&(o.mode=='les'||o.mode=='test')&&hearts()<1)return noHearts(true);
-  S={i:0,mode:'les',wrong:new Set,ok:0,tot:0,combo:0,max:0,t0:Date.now(),rq:0,...o};S.base=S.q.filter(c=>c.k!='intro').length;document.body.classList.add('lock');step()};
+const start=o=>{S={i:0,mode:'les',wrong:new Set,ok:0,tot:0,combo:0,max:0,t0:Date.now(),rq:0,hp:5,...o};S.base=S.q.filter(c=>c.k!='intro').length;document.body.classList.add('lock');step()};
 const end=()=>{if(S&&S.timer)clearInterval(S.timer);S=null;$('#s').innerHTML='';document.body.classList.remove('lock')};
 const graded=()=>S.q.filter(c=>c.k!='intro').length;
 const progress=()=>{const g=S.q.slice(0,S.i).filter(c=>c.k!='intro').length;return Math.min(100,g/Math.max(1,graded())*100)};
-const head=()=>{let r='';if(S.mode=='ip')r=`<span class="sc">${ic('star')}${S.score}</span>`;else if(S.mode=='ik')r=`<span class="sc">${esc(S.names[0])} ${S.sc[0]} - ${S.sc[1]} ${esc(S.names[1])}</span>`;else if(S.mode=='exam')r=`<span class="sc mu" style="font-size:15px">${S.i+1}/${S.q.length}</span>`;else if(S.lives!=null)r=`<span class="hp">${ic('heart')}${S.lives}</span>`;else if(S.mode=='les'||S.mode=='test')r=G.hon?`<span class="hp">${ic('heart')}${hearts()}</span>`:'';
+const head=()=>{let r='';if(S.mode=='ip')r=`<span class="sc">${ic('star')}${S.score}</span>`;else if(S.mode=='ik')r=`<span class="sc">${esc(S.names[0])} ${S.sc[0]} - ${S.sc[1]} ${esc(S.names[1])}</span>`;else if(S.mode=='exam')r=`<span class="sc mu" style="font-size:15px">${S.i+1}/${S.q.length}</span>`;else if(S.lives!=null)r=`<span class="hp">${ic('heart')}${S.lives}</span>`;else if(S.mode=='les')r=`<span class="hp">${ic('heart')}${S.hp}</span>`;
   return `<header class="lh"><button class="x" data-quit="1" aria-label="Kapat">${ic('x')}</button><div class="pb"><i style="width:${S.mode=='ik'||S.mode=='ip'||S.mode=='exam'?S.i/S.q.length*100:progress()}%"></i></div>${r}</header>`};
 const frame=(body,foot)=>{$('#s').innerHTML=`<div class="LS" role="dialog" aria-modal="true" aria-label="Ders">${head()}<div class="lb"><div class="lc">${body}</div></div><div class="lf" id="lf"><div>${foot}</div></div></div>`;$('.lb').scrollTop=0};
 const chkBtn=(dis=1)=>`<button class="db" data-chk="1" ${dis?'disabled':''}>Kontrol et</button>`;
@@ -363,9 +359,9 @@ const explain=c=>c.rv?c.rv:c.it.kind=='L'?(c.it.h):`${c.it.n}: ${c.it.d}`;
 const grade=(c,ok,extra)=>{S.tot++;showMarks(c,ok);
   if(ok){S.ok++;S.combo++;S.max=Math.max(S.max,S.combo);beep('ok');if([3,5,8,10,15,20,30].includes(S.combo))combo(S.combo)}
   else{S.combo=0;beep('no');S.wrong.add(c.it.id);G.mis[c.it.id]=Date.now();
-    const prod=c.k=='type'||c.k=='build';if(S.lives!=null)S.lives--;else if(G.hon&&(S.mode=='les'||S.mode=='test')&&!prod)G.hearts=Math.max(0,hearts()-1);
+    const prod=c.k=='type'||c.k=='build';if(S.lives!=null)S.lives--;else if(S.mode=='les'&&!prod)S.hp=Math.max(0,S.hp-1);
     if((c.rq||0)<2&&S.mode!='test'&&S.mode!='hz'){const n=gen(c.it,c.ty||guessType(c),{seen:new Set(S.its.map(i=>i.id)),ex:new Set()})||{...c};S.q.push({...n,rq:(c.rq||0)+1})}
-    const hp=$('.lh .hp');if(hp)hp.innerHTML=`${ic('heart')}${S.lives!=null?S.lives:G.hon?hearts():''}`}
+    const hp=$('.lh .hp');if(hp)hp.innerHTML=`${ic('heart')}${S.lives!=null?S.lives:S.hp}`}
   const lf=$('#lf');lf.className='lf '+(ok?'ok':'no');
   const ex=explain(c);
   lf.innerHTML=`<div><div class="fb" role="status"><div class="fbh"><span>${ic(ok?'check':'x')}</span>${ok?one(PRAISE):'Doğru cevap:'}</div>${ok?'':`<p class="ca">${esc(answerText(c))}</p>`}${extra?`<p>${mk2(extra)}</p>`:''}${ex&&(!ok||c.rv)?`<p>${mk2(ex)}</p>`:''}</div><button class="db" data-nx="1">Devam</button></div>`;
@@ -379,11 +375,9 @@ const pairTap=b=>{const c=S.q[S.i];if(b.classList.contains('gone'))return;const 
     if(a.dataset.pr==r.dataset.pr){[a,r].forEach(x=>{x.classList.remove('sel');x.classList.add('ok','pop2')});setTimeout(()=>[a,r].forEach(x=>{x.classList.remove('ok');x.classList.add('gone')}),350);c.got.add(a.dataset.pr);beep('ok');
       if(c.got.size==c.its.length){S.tot++;S.ok++;if(!c.bad){qev('pairs');S.combo++;S.max=Math.max(S.max,S.combo)}S.ans=true;const lf=$('#lf');lf.className='lf ok';lf.innerHTML=`<div><div class="fb" role="status"><div class="fbh"><span>${ic('check')}</span>${c.bad?'Tamamdır!':one(PRAISE)}</div></div><button class="db" data-nx="1">Devam</button></div>`;saveG()}}
     else{[a,r].forEach(x=>{x.classList.remove('sel');x.classList.add('no','shk');setTimeout(()=>x.classList.remove('no','shk'),450)});beep('no');c.bad++;S.combo=0;const id=a.dataset.pr;if(!S.wrong.has(id)){S.wrong.add(id);G.mis[id]=Date.now()}}}};
-const next=()=>{if(S.lives!=null&&S.lives<=0)return testFail();if(G.hon&&(S.mode=='les'||S.mode=='test')&&S.lives==null&&hearts()<1)return noHearts();S.i++;step()};
+const next=()=>{if(S.lives!=null&&S.lives<=0)return testFail();S.i++;step()};
 const quit=()=>{if(!S)return;if(S.mode=='du')return duQuit();const n=S.q.slice(0,S.i).length;if(n<2||['exam','ik','ip','mm','hz'].includes(S.mode)&&S.i<1){end();route();return}
   const lf=$('#lf');if(!lf){end();route();return}lf.className='lf';lf.innerHTML=`<div style="flex-direction:column;align-items:stretch"><p style="font-weight:800;font-size:18px;text-align:center;margin-bottom:8px">Çıkarsan bu oturumdaki ilerlemen kaybolur.</p><button class="db bl" data-stay="1">Devam et</button><button class="db gh" data-leave="1" style="color:var(--r)">Çık</button></div>`};
-const noHearts=pre=>{const t=nextHeart();if(pre){$('#s').innerHTML=`<div class="LS"><div class="lb"><div class="fin"><span style="font-size:110px;color:var(--r)">${ic('heart-broken')}</span><h1 class="h1 r">Canın kalmadı</h1><p class="mu">${t} dakika sonra bir can gelir. Alıştırma yaparak hemen can kazanabilirsin.</p></div></div><div class="lf"><div style="flex-direction:column;align-items:stretch"><button class="db bl" data-pr="kisisel">Alıştırma yap, can kazan</button><button class="db gh" data-leave="1">Sonra</button></div></div></div>`;document.body.classList.add('lock');return}
-  S.dead=1;$('#s').innerHTML=`<div class="LS"><div class="lb"><div class="fin"><span style="font-size:110px;color:var(--r)">${ic('heart-broken')}</span><h1 class="h1 r">Canın bitti</h1><p class="mu">Bu ders yarıda kaldı. ${t} dakika sonra bir can gelir ya da alıştırma yapıp hemen can kazan.</p></div></div><div class="lf"><div style="flex-direction:column;align-items:stretch"><button class="db bl" data-pr="kisisel">Alıştırma yap, can kazan</button><button class="db gh" data-leave="1">Çık</button></div></div></div>`};
 const testFail=()=>{const n=S.node;$('#s').innerHTML=`<div class="LS"><div class="lb"><div class="fin"><span style="font-size:110px;color:var(--m2)">${ic('trophy')}</span><h1 class="h1 dk">Bu sefer olmadı</h1><p class="mu">Üç yanlışta sınav biter. Hatalarına bakıp bir daha dene.</p>${wlist([...S.wrong].map(i=>IT[i]).filter(Boolean))}</div></div><div class="lf"><div style="flex-direction:column;align-items:stretch"><button class="db" data-start="${n.id}">Tekrar dene</button><button class="db gh" data-leave="1">Çık</button></div></div></div>`;
   [...S.wrong].forEach(i=>IT[i]&&mark(i,false));save();S=null};
 const wlist=a=>a.length?`<div class="wl">${a.map(x=>`<button data-go="${x.kind=='L'?'m-'+x.p:'u-'+x.u.id}">${x.kind=='L'?`<i style="${im(x)}"></i>`:''}<span><b>${esc(x.n)}</b><small>${esc(x.kind=='L'?x.h:x.d)}</small></span></button>`).join('')}</div>`:'';
@@ -393,7 +387,7 @@ const finish=()=>{const m=S.mode;if(m=='ip')return ipFinish();if(m=='ik')return 
   const n=S.node,secs=Math.round((Date.now()-S.t0)/1000),acc=S.tot?Math.round(S.ok/S.tot*100):100,perfect=!S.wrong.size;
   let xp=0,title=perfect?'Kusursuz ders!':'Ders tamamlandı!';
   if(m=='les'){const was=lvl(n);xp=done(n)&&S.step==was?5:10+(perfect?5:0);setLvl(n,S.step);G.les++;qev('les');if(perfect){G.perf++;qev('perf')}}
-  if(m=='prac'||m=='kisisel'||m=='hata'||m=='qc'||m=='one'){xp=n&&done(n)?5:10;if(n)setLvl(n,1);if(m!='qc'&&m!='one'){qev('prac');if(G.hon&&G.hearts<5){hearts();G.hearts++}}title=m=='qc'?'Sorular bitti!':'Alıştırma tamam!'}
+  if(m=='prac'||m=='kisisel'||m=='hata'||m=='qc'||m=='one'){xp=n&&done(n)?5:10;if(n)setLvl(n,1);if(m!='qc'&&m!='one')qev('prac');title=m=='qc'?'Sorular bitti!':'Alıştırma tamam!'}
   if(m=='test'){xp=done(n)?5:20;setLvl(n,1);title='Ünite kupası senin!'}
   xp+=Math.min(5,Math.floor(S.max/5));qev('combo',S.max,true);
   S.its.forEach(i=>{if(m=='hata'){if(!S.wrong.has(i.id))delete G.mis[i.id]}const fresh=!st[i.id]||st[i.id][1]<=day();if(fresh||S.wrong.has(i.id)||m!='les')mark(i.id,!S.wrong.has(i.id))});
@@ -565,7 +559,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');
   else if(d.du)duTap(+d.du.split(':')[0],+d.du.split(':')[1]);
   else if(d.mm)mmTap(b);
   else if(d.goal){G.goal=+d.goal;saveG();route()}
-  else if(d.tg){G[d.tg]=G[d.tg]?0:1;if(d.tg=='hon'&&G.hon){G.hearts=5;G.ht=Date.now()}saveG();route()}
+  else if(d.tg){G[d.tg]=G[d.tg]?0:1;saveG();route()}
   else if(d.cy)carry();
   else if(d.one)oneM(IT[d.one]);
   else if(d.rnd)go('m-'+one(MATS).p);
